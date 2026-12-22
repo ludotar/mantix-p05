@@ -84,7 +84,7 @@ class MantenerHoyController extends Controller
         return redirect('/')->with('ok', 'Equipo adicional eliminado correctamente.');
     }
 
-    // Guarda un nuevo mantenimiento validando que la fecha no sea de años anteriores ni futura
+    // Guarda un nuevo mantenimiento validando fecha y tipo
     public function storeMantenimiento(Request $request)
     {
         $anioActual = date('Y');
@@ -98,6 +98,7 @@ class MantenerHoyController extends Controller
                 'after_or_equal:' . $anioActual . '-01-01', // Bloquea años anteriores (ej. 2024, 2025)
                 'before_or_equal:today',                     // Bloquea fechas futuras
             ],
+            'tipo' => 'required|in:PREVENTIVO,CORRECTIVO',
         ], [
             'equipo_id.required' => 'Debes seleccionar un equipo.',
             'equipo_id.exists' => 'El equipo seleccionado no existe.',
@@ -105,18 +106,21 @@ class MantenerHoyController extends Controller
             'fecha.date' => 'Por favor, ingresa una fecha con formato válido.',
             'fecha.after_or_equal' => 'Esa fecha y año no son válidos. Solo se permiten fechas del año actual (' . $anioActual . ').',
             'fecha.before_or_equal' => 'Esa fecha no es válida. No puedes registrar un mantenimiento en el futuro.',
+            'tipo.required' => 'Debes seleccionar el tipo de mantenimiento.',
+            'tipo.in' => 'El tipo debe ser PREVENTIVO o CORRECTIVO.',
         ]);
 
         try {
-            // Insertamos el registro en la tabla mantenimiento de PostgreSQL
+            // Insertamos el registro incluyendo la columna tipo
             DB::table('mantenimiento')->insert([
                 'equipo_id' => $datos['equipo_id'],
                 'fecha' => $datos['fecha'],
+                'tipo' => $datos['tipo'],
             ]);
 
             return redirect()->back()->with('success', 'Mantenimiento registrado correctamente.');
         } catch (\Illuminate\Database\QueryException $e) {
-            // Por si PostgreSQL rechaza la fecha por algún candado (CHECK) interno
+            // Por si PostgreSQL rechaza la fecha por algún candado (CHECK / Trigger) interno
             return redirect()->back()
                 ->withInput()
                 ->withErrors(['fecha' => 'Esa fecha y año no son válidos según las reglas de la base de datos.']);
