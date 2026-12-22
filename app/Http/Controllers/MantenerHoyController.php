@@ -69,7 +69,7 @@ class MantenerHoyController extends Controller
     }
 
     // Elimina un equipo agregado, cuidando de no borrar los 3 principales
-    public function destroyEquipo($id)
+    public function destroyEquipo(int $id)
     {
         // Bloqueamos los IDs 1, 2 y 3 para no dañar el Dataset Dorado
         if ((int)$id <= 3) {
@@ -128,7 +128,7 @@ class MantenerHoyController extends Controller
     }
 
     // Elimina un registro de mantenimiento, menos los 3 que vienen de base
-    public function destroyMantenimiento($id)
+    public function destroyMantenimiento(int $id)
     {
         // No dejamos borrar los registros 1, 2 y 3 del Dataset Dorado
         if ((int)$id <= 3) {
