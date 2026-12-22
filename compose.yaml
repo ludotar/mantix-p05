@@ -1,0 +1,42 @@
+services:
+  # Servicio de la base de datos PostgreSQL 18
+  db:
+    image: postgres:18
+    container_name: mantix_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mantenerhoy
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 2002
+    ports:
+      # Usamos 5433 en tu PC para no chocar con tu PostgreSQL local (5432)
+      - "5433:5432"
+    volumes:
+      # En PostgreSQL 18 el montaje debe apuntar a /var/lib/postgresql
+      - pgdata:/var/lib/postgresql
+      # Si tienes tus scripts SQL en database/, se ejecutan solos al crear la BD
+      - ./database:/docker-entrypoint-initdb.d
+
+  # Servicio de la aplicación web en Laravel
+  app:
+    build: .
+    container_name: mantix_app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: mantenerhoy
+      DB_USERNAME: postgres
+      DB_PASSWORD: 2002
+    volumes:
+      - .:/var/www/html
+      # Mantiene vendor dentro de Linux para que Laravel no tarde 1 minuto por carga
+      - /var/www/html/vendor
+
+volumes:
+  pgdata:
